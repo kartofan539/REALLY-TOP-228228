@@ -44,10 +44,5 @@ jobs:
           path: dist/*.exe
       - uses: actions/upload-artifact@v4
         with:
-          name: really-top-228-launcher-jar
-          path: build/libs/*.jar
-      - uses: actions/upload-artifact@v4
-        with:
-          name: really-top-228-fabric-mod
-          path: fabric-client/build/libs/*.jar
+          name: really
 
