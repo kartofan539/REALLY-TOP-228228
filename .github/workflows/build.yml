@@ -1,0 +1,53 @@
+name: Build REALLY TOP 228
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-windows-client:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.2.1'
+      - name: Build Fabric client mod
+        run: gradle -p fabric-client clean build
+      - name: Bundle Fabric mod into launcher
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force src/main/resources/client | Out-Null
+          $mods = Get-ChildItem fabric-client/build/libs -Filter '*.jar' | Where-Object { $_.Name -notmatch 'sources|dev|javadoc' }
+          if (-not $mods) { throw 'Fabric mod JAR was not produced.' }
+          $mod = $mods | Sort-Object Length -Descending | Select-Object -First 1
+          Copy-Item $mod.FullName src/main/resources/client/really-top-228-client.jar -Force
+          Write-Host "Bundled Fabric mod: $($mod.Name)"
+      - name: Build launcher JAR
+        run: gradle clean build
+      - name: Package Windows installer
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          $appJar = Get-ChildItem build/libs -Filter '*.jar' | Where-Object { $_.Name -notmatch 'sources|javadoc' } | Select-Object -First 1
+          if (-not $appJar) { throw 'Launcher JAR was not produced.' }
+          jpackage --type exe --name "REALLY TOP 228" --app-version 0.3.5 --input build/libs --main-jar $appJar.Name --dest dist --win-menu --win-shortcut
+          if (-not (Get-ChildItem dist -Filter '*.exe')) { throw 'Windows installer EXE was not produced.' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: really-top-228-windows-installer
+          path: dist/*.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: really-top-228-launcher-jar
+          path: build/libs/*.jar
+      - uses: actions/upload-artifact@v4
+        with:
+          name: really-top-228-fabric-mod
+          path: fabric-client/build/libs/*.jar
+
