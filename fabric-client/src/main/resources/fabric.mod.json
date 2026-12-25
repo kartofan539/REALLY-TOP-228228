@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "really_top_228",
+  "version": "${version}",
+  "name": "REALLY TOP 228",
+  "description": "Client-side HUD and interface prototype.",
+  "environment": "client",
+  "entrypoints": {
+    "main": ["ru.reallytop228.ReallyTop228"],
+    "client": ["ru.reallytop228.ReallyTop228Client"]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

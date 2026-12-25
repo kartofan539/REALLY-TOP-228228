@@ -1,0 +1,17 @@
+plugins { id 'application' }
+
+ group = 'ru.reallytop228'
+ version = '0.3.5'
+
+repositories { mavenCentral() }
+
+java { toolchain { languageVersion = JavaLanguageVersion.of(25) } }
+
+base { archivesName = 'really-top-228-launcher' }
+
+application { mainClass = 'ru.reallytop228.launcher.LauncherApp' }
+
+jar {
+    manifest { attributes 'Main-Class': application.mainClass.get() }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
